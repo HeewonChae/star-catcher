@@ -58,12 +58,28 @@ function loadTop() {
 let audio = null;
 let muted = load(KEY.muted) === "1";
 
-function beep(freq, dur, type = "sine", vol = 0.12, slideTo = 0) {
-  if (muted || demo) return;
+// iOS Safari only lets audio start inside a user-gesture handler, while sounds here play from the
+// game loop. So every tap/key creates or resumes the context and plays one silent sample; resuming
+// on each gesture also recovers a context the OS interrupted (call, tab switch).
+function unlockAudio() {
   if (!audio) {
-    try { audio = new AudioContext(); } catch { return; }
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    try { audio = new Ctx(); } catch { return; }
   }
-  if (audio.state === "suspended") audio.resume();
+  if (audio.state !== "running") audio.resume().catch(() => {});
+  const src = audio.createBufferSource();
+  src.buffer = audio.createBuffer(1, 1, 22050);
+  src.connect(audio.destination);
+  src.start(0);
+}
+for (const type of ["pointerdown", "touchend", "keydown"]) {
+  addEventListener(type, unlockAudio, { capture: true, passive: true });
+}
+
+function beep(freq, dur, type = "sine", vol = 0.12, slideTo = 0) {
+  if (muted || demo || !audio) return;
+  if (audio.state !== "running") return;
   const t = audio.currentTime;
   const osc = audio.createOscillator();
   const gain = audio.createGain();
