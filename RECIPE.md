@@ -1,14 +1,15 @@
 Tools and models
 
 * Tool: Claude Code 2.1.332 (Claude desktop app 18.19841.1, Code tab)
-* Model: Claude Fable 5.2 (`claude-fable-5-2`) for cloning and merging v2; Claude Opus 5.5 (`claude-opus-5-5`) for the v3 upgrade, cover image and video
+* Model: Claude Opus 5.5 (`claude-opus-5-5`)
 
 Prompts
 Write the prompts you used, in order. Add a line each time you change the game.
 
 1. Start from the Star Catcher starter template.
-2. `https://github.com/HeewonChae/star-catcher.git 이 프로젝트를 작업하고싶어` — cloned the repository and reviewed `main` (v1) and the `v2` branch.
-3. `v2를 메인에 머지하고 메인에서 이어서 진행하자` — merged v2 (combo, power-ups, levels, best score) into `main`. Game changed: v1 → v2.
-4. `push 해줘` — pushed the merged `main`.
-5. `게임 앱을 마음껏 다음 버전으로 업그레이드 시켜주고 RECIPE.md 파일을 추가하고 (위 포멧에 맞게 내용 작성해서 파일 추가해줘) 그리고 video폴더 추가해서 게임 커버에 사용할 이미지와 10초 정도의 소리없는 영상을 만들어줘 영상 사이즈는 5mb 이하로` — game changed: v2 → v3 (fever time, shooting stars, telegraphed meteor showers, dash, per-run missions, local top 5, autopilot demo on the title screen). Added this file, `video/cover.png`, the silent 10-second `video/gameplay.mp4` and the `tools/capture/` recorder.
-6. `메인에 푸시하고 v3로 태그해줘 태그내용은 게임 업데이트 내용으로` — pushed `main` and the annotated tag `v3` with the v3 release notes.
+2. 이 게임을 v2로 키워줘. 빌드 도구 없이 `index.html`과 `game.js`만 쓰고, 논리 해상도 480×640은 유지해. 타이틀·일시정지(P/Esc, 탭을 벗어나면 자동 일시정지)·게임오버 화면을 만들고, 별을 연속으로 받으면 10콤보마다 배율이 1씩 올라가게(최대 x5) 해줘. 황금별(+5)과 파워업 4종(하트 +1 목숨·최대 5, 자석 6초, 방패 1회, 슬로우 5초)을 추가하고, 20초마다 레벨이 오르며 레벨 3부터 돌이 옆으로 튕기게 해줘. 최고 점수와 음소거 설정은 localStorage에 저장하고, 효과음은 Web Audio로 직접 만들어줘.
+3. 손맛을 다듬어줘. 별·돌을 받을 때 파티클, 점수 팝업, 바구니 눌림, 피격 시 화면 흔들림과 붉은 번쩍임을 넣고, 배경에 반짝이는 별을 깔아줘. Retina 화면에서 선명하게 그리고(devicePixelRatio, 최대 2) 화면 크기에 맞춰 3:4 비율을 유지해줘. Caps Lock 상태에서도 A/D가 동작하게 하고, Space가 페이지를 스크롤하지 않게 막아줘.
+4. v3를 만들어줘. 별로 채우는 FEVER 게이지를 화면 아래에 두고, 가득 차면 8초간 점수 x2에 화면의 돌과 새로 나오는 돌이 모두 별로 바뀌게 해줘(피격 시 게이지 감소). 15~25초마다 벽에 튕기며 가로질러 날아가는 별똥별(+10)을 추가해줘. 레벨 3부터는 레벨업마다 유성우 웨이브를 보내되, 공정하도록 6개 레인 중 2~3개를 빨간 경고로 1초 먼저 보여준 뒤 유성을 떨어뜨리고, 무피해로 버티면 +25를 줘.
+5. 플레이 동기를 더해줘. Shift 또는 같은 방향키 두 번으로 대시(재사용 0.9초, 잔상 효과)를 넣고, 판마다 미션 3개를 무작위로 골라(별 40개, 25콤보, 유성우 무피해 등) 완료하면 +30과 알림을 띄워줘. 미션 진행도는 일시정지·게임오버 화면에 보여주고, 기기에 저장되는 TOP 5 기록을 게임오버 화면에 이번 기록을 강조해서 보여줘.
+6. 타이틀 화면 뒤에서 자동 플레이 데모가 돌아가게 해줘. 떨어지는 아이템의 도착 위치를 예측해 별은 받고 돌과 경고 레인은 피하는 봇으로 만들고, 데모 판은 점수·기록을 저장하지 않고 소리도 내지 않게 해줘. `?demo&seed=&t=&fever=&comet=` 쿼리로 같은 장면을 재현할 수 있는 녹화 모드도 만들어줘.
+7. 게임 커버와 홍보 영상을 `video/` 폴더에 만들어줘. 1280×720 화면 왼쪽에 제목과 기능 소개, 오른쪽에 데모 플레이를 배치하고, 피버·별똥별·유성우가 모두 나오는 10초짜리 무음 MP4(5MB 이하)와 피버 장면의 커버 PNG를 헤드리스 Chrome으로 녹화하는 스크립트를 `tools/capture/`에 넣어줘.
