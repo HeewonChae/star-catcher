@@ -368,15 +368,15 @@ const CALM_START = 4; // seconds without rocks at the start of a run
 const RAIN_TIME = 2.2; // star rain after a meteor shower cleared unhurt
 const RAIN_GAP = 0.16;
 
-// Fall speed and spawn rate climb quickly over the first minute and then level off, so a long run
-// stays playable; the later levels get harder through rock share and meteor showers instead.
+// Fall speed and spawn rate climb quickly at first and level off after about two minutes, so a long
+// run stays readable; the rock share (see pickKind) and the meteor showers carry the later levels.
 function fallSpeed() { return 140 + rand() * 80 + 300 * (1 - Math.exp(-elapsed / 80)); }
 function spawnGap() { return Math.max(0.27, 0.85 - elapsed / 70); }
 
 function pickKind() {
   const r = rand();
   if (rainT > 0) return r < 0.15 ? "gold" : "star";
-  const rockChance = elapsed < CALM_START ? 0 : 0.2 + Math.min(elapsed / 120, 0.22);
+  const rockChance = elapsed < CALM_START ? 0 : 0.2 + Math.min(elapsed / 400, 0.22);
   // During fever, rocks that would have spawned arrive as stars instead.
   if (r < rockChance) return feverT > 0 ? (rand() < 0.25 ? "gold" : "star") : "rock";
   if (r < rockChance + 0.05) {
@@ -443,7 +443,7 @@ function updateShower(dt) {
       score += 25;
       rainT = RAIN_TIME;
       spawnTimer = Math.min(spawnTimer, RAIN_GAP);
-      popText("SURVIVED +25", W / 2, H / 2 + 60, "#ffb347", 22);
+      popText("SURVIVED +25", W / 2, basket.y - 130, "#ffb347", 22);
       sfx.level();
     }
     shower = null;
@@ -761,7 +761,7 @@ function simulate(dt) {
   slowT = Math.max(0, slowT - dt);
   if (feverT > 0) {
     feverT = Math.max(0, feverT - dt);
-    if (feverT === 0) popText("FEVER END", W / 2, H / 2 + 60, "#ffd84a", 20);
+    if (feverT === 0) popText("FEVER END", W / 2, basket.y - 130, "#ffd84a", 20);
   }
   dash.cd = Math.max(0, dash.cd - dt);
   const itemDt = slowT > 0 ? dt * 0.5 : dt;
