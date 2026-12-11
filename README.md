@@ -1,53 +1,42 @@
 # Star Catcher
 
-떨어지는 별을 바구니로 받고 돌은 피하는 간단한 웹게임입니다. 화살표 키(또는 A/D)나 마우스·터치로 바구니를 움직입니다. 목숨이 0이 되면 끝납니다.
+A small arcade game for the browser. Stars fall from the night sky; slide the basket under them and keep out of the way of the rocks. Chains of catches multiply the score, a catch in the exact middle of the basket counts double and lights a star in a constellation, and a full Fever gauge turns every rock into a star for eight seconds. A run lasts a few minutes and plays by touch on a phone held upright, or with mouse or keyboard.
 
-AI로 만든 게임 호스팅 플랫폼의 배포 테스트용 레포입니다.
+## How to play
 
-![Star Catcher v3](video/cover.png)
+- **Move**: drag a finger, move the mouse, or use the arrow keys or `A`/`D`.
+- **Dash**: tap or click far from the basket, press Shift, or double-tap a direction. It recharges in under a second.
+- Catch stars (+1), gold stars (+5) and shooting stars (+10). Every 10 catches in a row adds 1 to the multiplier, up to x5. A missed star breaks the chain.
+- A catch on the gold notch in the middle of the basket is **perfect**: double points, and one more star in the constellation drawn in the sky. A finished constellation gives +50 and stays collected between runs. There are eight.
+- Rocks cost a life. From level 3 each new level brings a meteor shower: stay out of the lanes that flash red. Clear one unhurt for +25 and a rain of stars.
+- Power-ups: heart (+1 life, 5 at most), magnet (pulls stars in for 6 s), shield (blocks one rock), slow (half speed for 5 s).
+- Each run has three missions worth +30 each.
+- The pause button, `P` or Esc pauses; the sound button on the title, pause and end screens, or `M`, turns sound on and off.
 
-## 조작
+The best score, the five best runs, collected constellations and the sound setting are kept in the browser's `localStorage`.
 
-| 입력 | 동작 |
-| --- | --- |
-| ←/→, A/D, 마우스·터치 | 바구니 이동 |
-| Shift 또는 같은 방향키 두 번 | 대시 (재사용 0.9초) |
-| Space / Enter / 탭 | 시작 · 재시작 |
-| P / Esc | 일시정지 (이번 판 미션 진행도 표시) |
-| M | 소리 켜기/끄기 |
+## Run it locally
 
-## 아이템
+Open `game/index.html` in a browser, or serve the folder:
 
-| 아이템 | 효과 |
-| --- | --- |
-| ★ 별 | +1점 × 콤보 배율 (10콤보마다 +1, 최대 x5) |
-| ★ 황금별 | +5점 × 콤보 배율, 더 빠르게 떨어짐 |
-| ✦ 별똥별 | +10점 × 콤보 배율, 벽에 튕기며 가로질러 날아감 |
-| ● 돌 | 목숨 -1, 콤보 초기화 (레벨 3부터 옆으로 튕김) |
-| ♥ 하트 | 목숨 +1 (최대 5) |
-| U 자석 | 6초간 별·아이템을 바구니 쪽으로 끌어당김 |
-| ◇ 방패 | 돌 한 번 막기 |
-| ◷ 슬로우 | 5초간 낙하 속도 절반 |
-
-## v3 변경 사항
-
-- **FEVER TIME**: 별을 받아 하단 게이지를 채우면 8초간 점수 x2, 화면의 돌과 새로 나오는 돌이 별로 바뀜 (피격 시 게이지 감소)
-- **별똥별**: 15~25초마다 등장해 벽에 튕기며 날아가는 +10 보너스
-- **유성우**: 레벨 3부터 레벨업마다 2~4번의 웨이브. 빨간 경고 줄이 1초 깜빡인 뒤 빠른 유성이 떨어지고, 맞지 않고 버티면 +25
-- **대시**: Shift 또는 방향키 두 번으로 순간 이동, 하단 점으로 재사용 대기 표시
-- **미션**: 판마다 3개 무작위 미션(별 40개, 25콤보, 유성우 무피해 등), 완료 시 +30과 알림
-- **TOP 5**: 기기에 저장되는 상위 5개 기록, 게임오버 화면에서 이번 기록 강조
-- 타이틀 화면 뒤에서 자동 플레이 데모가 돌아감, 모바일 피격 진동
-
-## 커버와 영상
-
-- `video/cover.png`: 1280×720 커버 이미지
-- `video/gameplay.mp4`: 1280×720, 10초, 소리 없음, 약 2.6MB
-
-다시 만들려면 macOS에서 Google Chrome이 설치된 상태로 실행합니다. 헤드리스 Chrome이 `?demo` 자동 플레이를 녹화해 `video/`에 저장합니다.
-
-```bash
-node tools/capture/record.mjs
+```
+cd game
+python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-게임 자체는 빌드 과정 없이 `index.html`을 브라우저로 열면 바로 실행됩니다.
+Adding `?demo` to the address lets the game play itself without the title screen (`&seed=`, `&t=`, `&fever=` and `&comet=` pick the moment), which is how the cover and the preview video were recorded.
+
+## Files
+
+| Path | What it is |
+|---|---|
+| `game/` | The game: `index.html` and `game.js`. One canvas, drawn and synthesized in code. No build step, no assets, no outside requests |
+| `media/cover.png` | The cover image, 1280×720 |
+| `media/gameplay.mp4` | A 10-second preview, 1280×720, no sound |
+| `RECIPE.md` | How the game was made |
+
+## Forkomos
+
+This game is made for [Forkomos](http://heeon-macbookair.tail19d071.ts.net:3100/), a place to publish browser games made with AI tools, play them, and fork them. Its layout follows the [Forkomos starter template](https://github.com/HeewonChae/forkomos-starter), and the [creator docs](http://heeon-macbookair.tail19d071.ts.net:3100/docs) explain how to publish your own.
+
+Code and art are released under the MIT License (see `LICENSE`).

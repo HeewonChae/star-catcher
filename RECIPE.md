@@ -1,15 +1,48 @@
-Tools and models
+## Tools
 
-* Tool: Claude Code 2.1.332 (Claude desktop app 18.19841.1, Code tab)
-* Model: Claude Opus 5.5 (`claude-opus-5-5`)
+Claude Code with Claude Opus 5.5 built the game through its third version; Claude Code with Claude Fable 5.2 made it fill any window, play by touch and added constellations and perfect catches. Headless Chrome, driven by Playwright, play-tested it and recorded the cover and the preview video.
 
-Prompts
-Write the prompts you used, in order. Add a line each time you change the game.
+## Concept
 
-1. Start from the Star Catcher starter template.
-2. 이 게임을 v2로 키워줘. 빌드 도구 없이 `index.html`과 `game.js`만 쓰고, 논리 해상도 480×640은 유지해. 타이틀·일시정지(P/Esc, 탭을 벗어나면 자동 일시정지)·게임오버 화면을 만들고, 별을 연속으로 받으면 10콤보마다 배율이 1씩 올라가게(최대 x5) 해줘. 황금별(+5)과 파워업 4종(하트 +1 목숨·최대 5, 자석 6초, 방패 1회, 슬로우 5초)을 추가하고, 20초마다 레벨이 오르며 레벨 3부터 돌이 옆으로 튕기게 해줘. 최고 점수와 음소거 설정은 localStorage에 저장하고, 효과음은 Web Audio로 직접 만들어줘.
-3. 손맛을 다듬어줘. 별·돌을 받을 때 파티클, 점수 팝업, 바구니 눌림, 피격 시 화면 흔들림과 붉은 번쩍임을 넣고, 배경에 반짝이는 별을 깔아줘. Retina 화면에서 선명하게 그리고(devicePixelRatio, 최대 2) 화면 크기에 맞춰 3:4 비율을 유지해줘. Caps Lock 상태에서도 A/D가 동작하게 하고, Space가 페이지를 스크롤하지 않게 막아줘.
-4. v3를 만들어줘. 별로 채우는 FEVER 게이지를 화면 아래에 두고, 가득 차면 8초간 점수 x2에 화면의 돌과 새로 나오는 돌이 모두 별로 바뀌게 해줘(피격 시 게이지 감소). 15~25초마다 벽에 튕기며 가로질러 날아가는 별똥별(+10)을 추가해줘. 레벨 3부터는 레벨업마다 유성우 웨이브를 보내되, 공정하도록 6개 레인 중 2~3개를 빨간 경고로 1초 먼저 보여준 뒤 유성을 떨어뜨리고, 무피해로 버티면 +25를 줘.
-5. 플레이 동기를 더해줘. Shift 또는 같은 방향키 두 번으로 대시(재사용 0.9초, 잔상 효과)를 넣고, 판마다 미션 3개를 무작위로 골라(별 40개, 25콤보, 유성우 무피해 등) 완료하면 +30과 알림을 띄워줘. 미션 진행도는 일시정지·게임오버 화면에 보여주고, 기기에 저장되는 TOP 5 기록을 게임오버 화면에 이번 기록을 강조해서 보여줘.
-6. 타이틀 화면 뒤에서 자동 플레이 데모가 돌아가게 해줘. 떨어지는 아이템의 도착 위치를 예측해 별은 받고 돌과 경고 레인은 피하는 봇으로 만들고, 데모 판은 점수·기록을 저장하지 않고 소리도 내지 않게 해줘. `?demo&seed=&t=&fever=&comet=` 쿼리로 같은 장면을 재현할 수 있는 녹화 모드도 만들어줘.
-7. 게임 커버와 홍보 영상을 `video/` 폴더에 만들어줘. 1280×720 화면 왼쪽에 제목과 기능 소개, 오른쪽에 데모 플레이를 배치하고, 피버·별똥별·유성우가 모두 나오는 10초짜리 무음 MP4(5MB 이하)와 피버 장면의 커버 PNG를 헤드리스 Chrome으로 녹화하는 스크립트를 `tools/capture/`에 넣어줘.
+Stars fall, you slide a basket under them, and you stay away from the rocks. That is the whole game, and everything else is there to make that one movement worth doing well for a few minutes: catches in a row multiply the score, a catch in the exact middle of the basket counts double, and those perfect catches rise back into the sky and light up a constellation one star at a time.
+
+The feeling it goes for is a calm night sky that gets busy. A run starts with nothing but stars, and two minutes later you are threading between drifting rocks while red lanes warn of meteors. It should always be clear why you lost a life, and there should always be one more small thing to reach for: a mission, a place in the top five, the next constellation.
+
+## Ideas
+
+The game grew in layers, and each one answers a way the layer before went flat. Plain catching had no reason to take risks, so chains got a multiplier and a missed star breaks the chain. Rocks only took things away, so the Fever gauge gives them back: fill it with stars and for eight seconds every rock on screen and every rock that would have appeared is a star. Standing in one spot worked too well, so rocks drift sideways from level 3 and meteor showers force a move, always with a second of warning so they feel fair. A dash, three random missions per run and a saved top five give a run a shape beyond the score.
+
+The newest layer came from the title. A game called Star Catcher let the stars vanish the moment they were caught. Now a perfect catch sends the star back up to the next dot of a constellation, and a finished constellation stays collected between runs. Lighting a dot for every catch was tried first: a good run finished seven of the eight in forty seconds and the bonus swamped the score, so only perfect catches count. That also gave the perfect catch a purpose beyond double points.
+
+Dropped along the way:
+
+- A basket that jumps to the finger or the mouse. It made the dash pointless and meteor showers trivial by touch. The basket now chases the pointer quickly, and a tap far from it is a dash.
+- A fixed 3:4 canvas with bars around it. On a phone the text was too small and the bars wasted the screen.
+- A legend of every item on the title screen. Five short lines with drawn icons say enough; the rest is learned by catching things.
+- Fall speed that kept growing with time. After two minutes nothing could be read. Speed now levels off, and the later levels get harder through more rocks and longer showers.
+
+What could come next: constellations that grant something while they are lit, a second basket shape with a wider perfect zone and a slower dash, a daily seed so two people can compare the same sky, and music that adds a voice with each multiplier step.
+
+## Game flow
+
+The title screen runs over a silent demo in which the game plays itself. A tap, a click or Space starts a run with three lives. For the first seconds a card shows the run's three missions, and on the very first run one line explains moving and then dashing. No rocks fall for the first four seconds.
+
+The player moves the basket along the bottom. Stars give 1 point, gold stars 5 and fall faster, and shooting stars 10 as they cross the field bouncing off its sides. Every tenth catch in a row raises the multiplier by one, up to x5; a star that reaches the ground resets the chain. A catch on the gold notch in the middle of the basket is perfect: double points, more Fever charge, and a star for the constellation. A rock costs a life, breaks the chain and drains some Fever. Now and then a power-up falls: a heart, a magnet, a one-hit shield or a slow-down.
+
+A level lasts twenty seconds. Things fall faster and closer together at first and level off after about two minutes, while the share of rocks climbs for the first minute and a half. From level 3 every new level opens with a meteor shower: two to four waves in which two or three of six lanes flash red for a second before a fast meteor comes down each. Getting through unhurt gives 25 points and two seconds of nothing but stars.
+
+The run ends when the last life is lost. The end screen shows the score, the best score, the longest chain, the perfect catches, the constellations collected so far, the missions and the five best runs kept on this device. A tap or Space starts again.
+
+## Implementation tips
+
+Everything is one canvas and one script, about 1,600 lines, with no assets: shapes are canvas paths and sounds are short oscillator notes.
+
+**Filling the window.** The game is laid out in its own units, not pixels. `fitCanvas` picks a scale so that at least 360×640 units fit, lets the field grow to at most 600×860, and centres it; the sky is drawn over the whole window and the area outside the field is dimmed. `W` and `H` therefore change on `resize`, so nothing stores a position that depends on them for long: meteor warnings keep a lane number, background stars and constellation points keep fractions, and items are clamped back inside when the field shrinks. Menus are laid out for the 640-unit height and centred on taller fields. If you add text, use the `text` helper with a maximum width; it shrinks the font instead of running off a narrow phone.
+
+**One input model.** The pointer sets a target and the basket chases it at `POINTER_SPEED`; the keyboard moves it directly and clears the target. A press farther than `DASH_TAP_DIST` from the basket dashes, and a dash toward the pointer stops on it. Change those two numbers together: if the chase is as fast as the dash, the dash means nothing again.
+
+**Sound on phones.** Browsers, iOS Safari above all, only start audio inside an input handler, but the sounds here are triggered from the game loop. Every pointer and key event therefore creates or resumes the audio context and plays one silent sample, which also recovers a context the system suspended.
+
+**Fair randomness.** Gameplay uses a small seeded generator and effects use `Math.random`, so `?demo&seed=7&t=54.5&fever=0.9&comet=2.5` replays the same moment for a recording without the particles changing the outcome. The demo player scores every position along the bottom by what will land there and when, and is the same code that runs behind the title.
+
+**Balance in one place.** `fallSpeed`, `spawnGap` and the rock chance in `pickKind` are the whole difficulty curve. Constellations are plain data in `SKY`: a name, points as fractions of a box, and pairs of point indexes to join, so adding one is a single line.
