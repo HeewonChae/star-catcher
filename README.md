@@ -39,4 +39,4 @@ Adding `?demo` to the address lets the game play itself without the title screen
 
 This game is made for [Forkomos](http://heeon-macbookair.tail19d071.ts.net:3100/), a place to publish browser games made with AI tools, play them, and fork them. Its layout follows the [Forkomos starter template](https://github.com/HeewonChae/forkomos-starter), and the [creator docs](http://heeon-macbookair.tail19d071.ts.net:3100/docs) explain how to publish your own.
 
-Code and art are released under the MIT License (see `LICENSE`).
+Code and art are released under the GPL-3.0 license (see `LICENSE`).
