@@ -10,7 +10,7 @@ A browser game that its owner publishes on Forkomos, a platform that hosts stati
 |---|---|
 | `game/` | The served folder. Everything the game loads at run time, and nothing else. Must contain `index.html` |
 | `media/` | The cover image and preview video for the game's page. Not deployed with the game |
-| `RECIPE.md` | How the game was made. Published on the game's page |
+| `RECIPE.md` | How to play the game and how to make one like it. Published on the game's page |
 | `LICENSE` | The license of the code and assets |
 | `README.md` | The template's README. Replace it with one for this game, and delete `.github/forkomos.png` |
 | `media/README.md` | Notes about the folder. It can stay or go: files that are not images or videos are ignored |
@@ -23,7 +23,8 @@ The platform's docs for creators: [Project setup](http://heeon-macbookair.tail19
 2. Keep the game working after every change. Test it by serving `game/` with any static server (for example `python3 -m http.server` inside `game/`) and opening it in a browser: the platform serves the folder the same way, from its root.
 3. A task that changes the game is not finished until `RECIPE.md` describes the game as it is now. Update it before you report that you are done (see "Recipe").
 4. When the owner asks you to commit and push, write a one-line message that says what changed for players (the first line fills "What changed" on the deploy page). The repository is public: before the first commit, check `git config user.email`, and if it is a personal address, ask the owner whether to use their GitHub noreply address (`NUMBER+NAME@users.noreply.github.com`) instead.
-5. Before the owner publishes, go through "Before publishing" at the end.
+5. Every time the owner asks you to deploy or publish, check `RECIPE.md` first, even when you did not change it. It must follow the format in "Recipe" and match the controls and rules of the game as it is now. If it does, go on without asking. If it doesn't, show the owner a corrected recipe and wait for their answer: save, commit and push it before the deploy if they agree, or deploy as it is if they prefer that.
+6. Before the owner publishes, go through "Before publishing" at the end.
 
 ## Game standards
 
@@ -140,7 +141,7 @@ The platform's docs for creators: [Project setup](http://heeon-macbookair.tail19
 
 ### Screen and input
 
-- The player has no fixed size. On the game's page it is 4:3 in a wide window beside the game's details; in a narrower window it is 9:16 when the window is taller than wide (16:9 for Landscape games) and 16:9 when it is wider than tall. Make the game fill its window and follow `resize`. Size everything from the window (`innerWidth` and `innerHeight`, or 100% of the page), not from `screen`, and make it work from a phone held upright to a wide desktop window.
+- The player has no fixed size. On the game's page it is 4:3, or 16:9 on a phone held sideways. In fullscreen it can have any shape. Make the game fill its window and follow `resize`. Size everything from the window (`innerWidth` and `innerHeight`, or 100% of the page), not from `screen`, and make it work from a phone held upright to a wide desktop window.
 - The platform plays the game in fullscreen on both desktop and mobile. Pressing play opens fullscreen, and the player keeps a button to leave it and come back; after leaving, play continues inside the frame on the page.
   - Design for the whole screen first: a desktop monitor (16:9, 16:10 or wider) and a phone screen (tall and narrow upright, long and low on its side). The frame on the page is the smaller case.
   - Entering and leaving fullscreen is a `resize` like any other. Do not pause, restart or reload because of it.
@@ -157,13 +158,13 @@ The platform's docs for creators: [Project setup](http://heeon-macbookair.tail19
   - While playing, touches on the game do not scroll or zoom the page.
 
   Otherwise it is PC only.
-- A Mobile friendly game picks a screen orientation when it is deployed. On a phone, fullscreen play turns to it. On iPhones the platform draws the game turned instead, so the game gets a window of that shape even while the phone is held the other way (landscape-sized while it is upright for Landscape, portrait-sized while it is sideways for Portrait). Make it play well in that shape, and keep it working in other shapes: on a computer, on an iPad and outside fullscreen the window can have any shape.
+- A Mobile friendly game picks a screen orientation when it is deployed. On a phone, fullscreen play turns to it. On iPhones the platform draws the game turned instead, so the game gets a window of that shape even while the phone is held the other way (landscape-sized while it is upright for Landscape, portrait-sized while it is sideways for Portrait). Make it play well in that shape, and keep it working in other shapes: outside fullscreen the window is 4:3, or 16:9 on a phone held sideways, and in fullscreen on a computer or an iPad it can have any shape.
 
   | Orientation | What happens on a phone | Choose it when |
   |---|---|---|
   | Any | Nothing is turned. The game gets whatever shape the phone has | The layout adapts to upright and sideways windows |
   | Portrait | Fullscreen play is held upright | The game is designed for a tall window |
-  | Landscape | Fullscreen play is held sideways, and the player on the page is 16:9 | The game is designed for a wide window |
+  | Landscape | Fullscreen play is held sideways | The game is designed for a wide window |
 - A game that reads the tilt sensors (`deviceorientation`, `devicemotion`) should choose Any: the sensor axes are not turned with the picture.
 
 ### Limits
@@ -196,16 +197,16 @@ Text fields on the game's page:
 | Field | Limit | Where it comes from |
 |---|---|---|
 | Title | 100 characters | The name of the game. Don't leave the name of the repository as it is: that is what the register page starts with. The owner can change it there and later on the game's page |
-| Description | 500 characters, plain text. Lists show only the first lines | Start with one or two sentences on what the player does and what makes it fun, then the controls if it helps. The register page starts with the repository's **About** text on GitHub. The owner can change it there and later on the game's page |
+| Description | 500 characters, plain text. Lists show only the first lines | Start with one or two sentences on what the player does and what makes it fun. The register page starts with the repository's **About** text on GitHub. The owner can change it there and later on the game's page |
 | What changed (per version) | One line, 200 characters | The owner types it on the deploy page; the first line of the latest commit message is offered. Say what a player notices |
 | Version notes (per version) | 1,000 characters, Markdown. Optional | The owner types them on the deploy page when one line is not enough: new features, controls and fixes in this version. Shown in the version history. Not saved if the deploy fails |
 | Recipe | 10,000 characters, Markdown | `RECIPE.md` |
 
 When you finish a piece of work, offer the owner a description and a "what changed" line that fit these limits, and version notes when one line is not enough. Before the game is registered, offer a title too.
 
-If the owner has connected the Forkomos tools to you, put up a new game with `check_repo`: send `serveDir` (`/game`, or the build output), `title`, `description` and `firstDeploy`. The link it gives opens the register page, and after it the first deploy page, with them filled in: the owner checks them and presses the buttons. `suggestions` in the result say what could be better: `check_repo` looks at the title, the description and the recipe, and `deploy` at the recipe you send. They don't stop the link or a deploy you call, but the first deploy needs a recipe. Go through them once, fix what applies, and tell the owner what you left as it is.
+If the owner has connected the Forkomos tools to you, put up a new game with `check_repo`: send `serveDir` (`/game`, or the build output), `title`, `description` and `firstDeploy`. The link it gives opens the register page, and after it the first deploy page, with them filled in: the owner checks them and presses the buttons. `suggestions` in the result say what could be better: `check_repo` looks at the title, the description and the recipe, and `deploy` at the recipe you send, or at the one the game has if you send none. They don't stop the link or a deploy you call, but the first deploy needs a recipe. Go through them once, fix what applies, and tell the owner what you left as it is. If a suggestion is about the recipe, show the owner a corrected one and wait for their answer before you save it as `RECIPE.md`.
 
-If the owner has connected the Forkomos tools to you, `deploy` takes the "what changed" line as `summary` and the version notes as `notes`. Send `recipe` only when `RECIPE.md` has changed: left out, the game keeps its recipe. To change the recipe without a new version, use `update_game`; there is no `update_recipe` tool.
+Before you call `deploy`, check the recipe (step 5 of "How to work here"). If the owner has connected the Forkomos tools to you, `deploy` takes the "what changed" line as `summary` and the version notes as `notes`. Send `recipe` only when `RECIPE.md` has changed: left out, the game keeps its recipe. To change the recipe without a new version, use `update_game`; there is no `update_recipe` tool.
 
 Tags, chosen by the owner on the deploy page:
 
@@ -222,22 +223,30 @@ The template's `LICENSE` is GPL-3.0, which the platform accepts: it can stay, an
 
 ## Recipe
 
-`RECIPE.md` tells players and people who fork the game how it was made. A deploy fills the recipe field with it when the file has changed. The unchanged template file is ignored, so write it before the first deploy.
+`RECIPE.md` tells players how to play the game, and tells people who fork it how to make a game like it. A deploy fills the recipe field with it when the file has changed. The unchanged template file is ignored, so write it before the first deploy.
 
-- Write it in English when you can: players and forkers come from many countries.
-- Write paragraphs, not a log of prompts. Say what mattered while making this game.
-- Use only the five `##` headings already in the file, in this order, and write under each:
-  - **Tools**: one line with the AI tools and models used, and other tools that mattered. It comes first. For example: "Claude Code with Claude Opus, and Aseprite for the sprites."
-  - **Concept**: what the game is and the feeling it goes for.
-  - **Ideas**: what was tried, what was dropped and why, what could come next.
-  - **Game flow**: how a round starts, what the player does, how it gets harder and how it ends.
-  - **Implementation tips**: the parts that were hard to get right and how they were solved, so a forker can change them safely. Quote a prompt only when it was a turning point.
-- The recipe describes the game as it is now. It is not a work log: rewrite the text under a heading when the game changes, and delete sentences that are no longer true. Do not add dated entries or a list of changes.
+- The site can change this format. If the Forkomos tools or docs describe another one, follow them instead of this file.
+- Use only the four `##` headings already in the file, in this order, and write under each:
+  - **Controls**: a table and nothing else, with one row for each thing the player can do (start, pause and sound too), taken from the code. Keyboard covers keyboard and mouse. Put each key in backticks. Leave out the Keyboard or Touch column if the game can't be played that way. If the code reads a gamepad, add a Gamepad column after Touch, with Xbox names for the buttons (`A`, `LB`, `D-pad`, `Left stick`): on other pads it is the button in the same place. The table fills the Controls tab on the game's page:
+
+    ```
+    | Action | Keyboard | Touch |
+    | --- | --- | --- |
+    | Walk | `←` `→` | Hold anywhere |
+    | Light a tree | `Space` or click | Tap |
+    ```
+
+  - **Tools**: one short line of names, without saying what each was used for. The AI tools, the short names of the models with the effort level used most, and the other tools that mattered. For example: "Claude Code (Opus 5.5 and Fable 5.2, high effort), Aseprite". If you don't know the effort level, ask the owner, and leave it out if they don't say.
+  - **Prompt**: one prompt that someone could paste into an AI tool to make a game like this one, in about 1,500 characters at most. Say what the game is and how it should feel, then the main rules, how it gets harder, the goals, and what the build must do. Leave out exact speeds, sizes and chances. Plain sentences and short lists, no headings. It is not a log of the prompts that were used.
+  - **Tips**: what was hard to get right and how it was solved, what was tried and dropped and why, and what a fork could try next. Name the functions and constants a forker needs.
+- If the file still has the headings Concept, Ideas, Game flow or Implementation tips, move it to this format. Concept, Game flow and the ideas that are in the game go into Prompt. What was dropped, what could come next and Implementation tips go into Tips.
+- The recipe describes the game as it is now. It is not a work log: rewrite the text under a heading when the game changes, and delete sentences that are no longer true.
 - Delete a heading that has nothing to say, so no empty section shows on the game's page.
 - Do not add a `# Recipe` title or any text above the first heading: the page already has that title.
+- Write it in English when you can: players and forkers come from many countries.
 - Markdown works like a README on GitHub (headings, lists, tables, code blocks, links). Images show as links, only `http` and `https` links work, and HTML tags show as plain text.
 - Never include secret keys, passwords or personal information.
-- A game has one recipe, and it stays when a version is deployed, archived or deleted. A deploy that changes it replaces it when the deploy succeeds; if the deploy fails, the game keeps the recipe it had. Update the file when the game changes, and keep what is still true.
+- A game has one recipe, and it stays when a version is deployed, archived or deleted. A deploy that changes it replaces it when the deploy succeeds; if the deploy fails, the game keeps the recipe it had.
 
 ## Before publishing
 
@@ -246,6 +255,6 @@ The template's `LICENSE` is GPL-3.0, which the platform accepts: it can stay, an
 - [ ] The play screen adapts to the window: checked upright, sideways, small and wide, with no empty bars, no overflow and no restart on resize. If it is Mobile friendly, it plays by touch.
 - [ ] `media/` has a cover image (and a preview video if wanted) in the formats above.
 - [ ] The title is the name of the game, and the description says what the player does.
-- [ ] `RECIPE.md` matches the game as it is now, in English when possible, with no empty headings and no secrets.
+- [ ] `RECIPE.md` follows the format in "Recipe" and matches the game as it is now, in English when possible, with no empty headings and no secrets.
 - [ ] `LICENSE` is on the list in "License", and the owner has the rights to every asset.
 - [ ] `README.md` describes this game, not the template.
