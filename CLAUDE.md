@@ -12,7 +12,7 @@ A browser game that its owner publishes on Forkomos, a platform that hosts stati
 | `media/` | The cover image and preview video for the game's page. Not deployed with the game |
 | `RECIPE.md` | How to play the game and how to make one like it. Published on the game's page |
 | `LICENSE` | The license of the code and assets |
-| `README.md` | The template's README. Replace it with one for this game, and delete `.github/forkomos.png` |
+| `README.md` | The template's README. Replace it with one for this game, keep its "License" section, and delete `.github/forkomos.png` |
 | `media/README.md` | Notes about the folder. It can stay or go: files that are not images or videos are ignored |
 
 The platform's docs for creators: [Project setup](http://heeon-macbookair.tail19d071.ts.net:3100/docs/project-setup), [Publishing](http://heeon-macbookair.tail19d071.ts.net:3100/docs/publishing), [Licenses](http://heeon-macbookair.tail19d071.ts.net:3100/docs/licenses), [Forking](http://heeon-macbookair.tail19d071.ts.net:3100/docs/forking). This file repeats what a game must follow; when the two differ, the docs are right.
@@ -51,7 +51,8 @@ The platform's docs for creators: [Project setup](http://heeon-macbookair.tail19
 
 ### Saving progress
 
-- To keep each player's progress on the site, put `<script src="http://heeon-macbookair.tail19d071.ts.net:3100/sdk/v1.js"></script>` in `index.html`, the page the game runs in, as a tag before the game's own scripts and without `async` or `defer`, so it is ready when the game starts. Loading it from JavaScript does not count, and a frame the game opens inside itself cannot use it. A version with the tag saves progress: players sign in to play it, and the game's History says "Saves progress".
+- To keep each player's progress on the site, put `<script src="sdk/v1.js"></script>` in `index.html`, the page the game runs in, as a tag before the game's own scripts and without `async` or `defer`, so it is ready when the game starts. Loading it from JavaScript does not count, and a frame the game opens inside itself cannot use it. A version with the tag saves progress: players sign in to play it, and the game's History says "Saves progress".
+- Write the tag as it is, with no site address and no `/` in front: the site serves the file to the game. In a page inside a subfolder, write `../sdk/v1.js`.
 - Load once when the game starts, inside an async function (top-level `await` only works in modules), and only when the script loaded:
 
   ```js
@@ -68,16 +69,16 @@ The platform's docs for creators: [Project setup](http://heeon-macbookair.tail19
 - While `load()` waits, keep the game's input off, not only covered: keyboard shortcuts and Tab must not reach its buttons either. Setting `inert` on the game's root stops clicks and Tab, but key handlers on `window` or `document` still run, so make them return until `load()` has finished. A button used before the save arrives acts on a new game.
 - Do not call `focus()` after `await forkomos.load()`. On the site the browser refuses focus that does not follow the player's own tap or key press, and logs an error. If the game needs focus when it starts, give it before awaiting (for example to the loading screen) and change that screen's contents when the save arrives.
 - Call `window.forkomos?.save(state)` when progress changes, not every frame. `state` is anything JSON can hold, up to 64 KB. Put a format version in it (`v: 1`) and keep reading older versions: a new deploy keeps existing saves.
-- `save()` never throws. It may give `{ saved: false, reason }` with `too_large`, `not_json`, `blocked`, `suspended` (the player's account was suspended while playing), `not_loaded`, `off` (this version does not save because the script was loaded from JavaScript instead of the tag; `load()` then gives `null`), or `unavailable` (outside the site). Keep the game playable then, and also when the script did not load (`window.forkomos` is missing).
+- `save()` never throws. It may give `{ saved: false, reason }` with `too_large`, `not_json`, `blocked`, `suspended` (the player's account was suspended while playing), `not_loaded`, `off` (this version does not save because the script was loaded from JavaScript instead of the tag; `load()` then gives `null`), or `unavailable` (in a test, when the browser blocks storage). Keep the game playable then, and also when `window.forkomos` is missing: the script did not load, or the game is opened somewhere other than the site.
 - If the game already keeps progress in `localStorage` or IndexedDB, use that only when `window.forkomos` is missing. On the site the save script is the only save, and progress kept the old way does not move to the player's account.
 - Do not read or change `window.name`; the script uses it to tell that it runs on the site.
 - Players can edit their saves. Never use them for scores or rewards.
-- Outside the site (opening the file, an AI tool's preview), the same calls use the browser's `localStorage` with the same 64 KB limit.
+- To test on the owner's computer, download `http://heeon-macbookair.tail19d071.ts.net:3100/sdk/v1.js` and `http://heeon-macbookair.tail19d071.ts.net:3100/sdk/v1-rooms.js` into `game/sdk/` (with Vite, `public/sdk/`). The same calls then use the browser's `localStorage` with the same 64 KB limit. Never commit these two files or copy them anywhere else: `.gitignore` leaves them out, and the site uses its own. If something described here doesn't work in a test, download both again.
 - An engine's own save files (Unity, Godot, Ren'Py) are cleared the same way. To keep progress, call `forkomos.load()` and `forkomos.save()` from the engine's save code through its JavaScript bridge.
 
 ### Leaderboards
 
-- To keep each player's best score on the site, add the attributes to the same script tag as in "Saving progress": `<script src="http://heeon-macbookair.tail19d071.ts.net:3100/sdk/v1.js" data-leaderboard="high" data-leaderboard-periods="day week" data-leaderboard-min="0"></script>`.
+- To keep each player's best score on the site, add the attributes to the same script tag as in "Saving progress": `<script src="sdk/v1.js" data-leaderboard="high" data-leaderboard-periods="day week" data-leaderboard-min="0"></script>`.
   - `data-leaderboard` is `high` (the larger score is on top) or `low`. If you know the score's range, add `data-leaderboard-min` and `-max`. From that version on, the game's History says "Leaderboard".
   - `data-leaderboard-periods` lists the boards to keep, separated by spaces: `day` (today), `week` (this week), `month` (this month). Without it the game has `month`. There is no all-time board.
   - A board empties when its period ends, and past results are not kept. Periods change at midnight UTC: a week starts on Monday and a month on the 1st.
@@ -103,21 +104,21 @@ The platform's docs for creators: [Project setup](http://heeon-macbookair.tail19
 - To draw a board, `await forkomos.leaderboard.get(10)`. Its `periods.week.entries` are the lines from the top (up to 100), and `periods.week.me` is the player's own line, or `null`. A line has `rank`, `login`, `name` (can be `null`), `avatarUrl`, `score`, `at` and `me`. For the player's own line only, call `get(0)`.
 - `periods` has only the periods the game turns on. A tab opened before a new version changed them may not have the one you expect, so read `periods.week?.rank`.
 - Draw the time left from the period's `endsAt`; do not work out Mondays or UTC yourself. A score posted just before midnight can get an `endsAt` that has already passed. Then draw no time left and read the board once more (not again if that answer has passed too).
-- Check that `window.forkomos?.leaderboard` exists before calling it. It is missing when the script did not load or the repository has an old copy of `sdk/v1.js`. Keep the game playable without the board, and replace the copy with the new file.
+- Check that `window.forkomos?.leaderboard` exists before calling it. It is missing when the script did not load, and when the game is opened somewhere other than the site. Keep the game playable without the board.
 - Call `get` when the board opens, not every frame or on a timer. The site gives the same answer to a repeat within 10 seconds, and each account has a limit per minute.
 - Draw names and logins as text (`textContent`, text on a canvas), never through `innerHTML`. Names can be long (about 64 characters) and hold spaces and letters other than English ones; cut them when they do not fit.
-- To draw avatars on a canvas or with WebGL, set `img.crossOrigin = "anonymous"` before loading them. Avatars on the site come from GitHub, so without it a canvas that worked outside the site breaks there. An `<img>` that only shows the avatar does not need it.
+- To draw avatars on a canvas or with WebGL, set `img.crossOrigin = "anonymous"` before loading them. Avatars on the site come from GitHub, so without it a canvas that worked in a test breaks there. An `<img>` that only shows the avatar does not need it.
 - Keep the game playing on `{ posted: false, reason }` and `{ ok: false, reason }`. The reason is `signed_out`, `suspended`, `invalid`, `out_of_range`, `busy`, `rate_limited`, `removed`, `blocked`, `unavailable` or `off`.
 - Scores come from the player's browser and are not checked. Do not give rewards for ranks.
 - Remove cheated scores on the game's page: open ⋯ on the line and choose Remove.
 - When you deploy a version that changes how scores are counted or which way they rank, clear the board on the game's page with Clear leaderboard.
 - Use the player's login only to draw the board, not to track them or send it elsewhere.
-- Outside the site (opening the file, a local server), the same calls keep the best score of each period in this browser and answer with it among sample lines (`sample-1` …). Periods follow the device's clock. Answers about signing in, limits and removed scores come only from the site.
+- In a test on the owner's computer, the same calls keep the best score of each period in this browser and answer with it among sample lines (`sample-1` …). Periods follow the device's clock. Answers about signing in, limits and removed scores come only from the site.
 
 ### Multiplayer rooms
 
 - For online play with other people, add `data-rooms="8"` (the most players in one room, 2–16) to the same `v1.js` script tag as saves. A fast-moving game also adds `data-rooms-tick="10"` (5 when left out). From that version on, History shows Multiplayer and players must sign in to play.
-- Do not add `type="module"` to the tag: rooms are then `unavailable`, even on the site. If you copy `sdk/v1.js` into the repository, copy `sdk/v1-rooms.js` into the same folder (the room code is loaded next to the tag's `src` on first use).
+- Do not add `type="module"` to the tag: rooms are then `unavailable`, even on the site.
 - Check that `window.forkomos?.rooms` exists before calling it, and keep the game playable alone when it does not.
 - On start, `await forkomos.rooms.invited()`. If it gives a code, the player came from an invite link: `join(code)` right away.
 - Playing with friends: `create()` a room and show `room.link` or let the player copy it. A room from `create()` is private: it is never matched or listed.
@@ -137,7 +138,7 @@ The platform's docs for creators: [Project setup](http://heeon-macbookair.tail19
 - When the site is updated, running rooms may close (`close` with `restart`). Say so and offer a new room.
 - Draw names and logins as text (`textContent`, text on a canvas), never through `innerHTML`.
 - Values from other players are not checked and can be forged. Do not attach ranks or rewards to them.
-- Outside the site (a file, a local server), tabs of the same browser become one room. Open two tabs to test.
+- In a test on the owner's computer, tabs of the same browser become one room. Open two tabs.
 
 ### Screen and input
 
@@ -219,7 +220,7 @@ Tags, chosen by the owner on the deploy page:
 
 ## License
 
-The template's `LICENSE` is GPL-3.0, which the platform accepts: it can stay, and anyone who publishes a changed copy of the game (a fork) must share its source under GPL-3.0 too. If the owner wants another license, it must be one of these: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, BSL-1.0, CC0-1.0, EPL-2.0, GPL-2.0, GPL-3.0, AGPL-3.0, LGPL-2.1, MPL-2.0, Unlicense, CC-BY-4.0, CC-BY-SA-4.0. The [Licenses page](http://heeon-macbookair.tail19d071.ts.net:3100/docs/licenses) of the platform's docs has the current list. The owner must have the right to publish every asset under that license, so do not add art, sound or fonts whose license you cannot name. Images, audio and 3D models made with another AI tool (an image, voice, music or 3D generator) follow that tool's terms, which often depend on the owner's plan: before adding one, ask the owner to confirm the terms allow publishing and redistribution, including commercial use, and put any credit the tool requires in the README.
+The template's `LICENSE` is GPL-3.0, which the platform accepts: it can stay, and anyone who publishes a changed copy of the game (a fork) must share its source under GPL-3.0 too. The Forkomos scripts are not under GPL-3.0, so the README's "License" section has an additional permission for them. Keep it while the license is GPL-2.0, GPL-3.0, AGPL-3.0 or LGPL-2.1. Only the copyright holders can give this permission: before you add someone else's code under one of these licenses, tell the owner that its author has to give it too. If the owner wants another license, it must be one of these: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, BSL-1.0, CC0-1.0, EPL-2.0, GPL-2.0, GPL-3.0, AGPL-3.0, LGPL-2.1, MPL-2.0, Unlicense, CC-BY-4.0, CC-BY-SA-4.0. The [Licenses page](http://heeon-macbookair.tail19d071.ts.net:3100/docs/licenses) of the platform's docs has the current list. The owner must have the right to publish every asset under that license, so do not add art, sound or fonts whose license you cannot name. Images, audio and 3D models made with another AI tool (an image, voice, music or 3D generator) follow that tool's terms, which often depend on the owner's plan: before adding one, ask the owner to confirm the terms allow publishing and redistribution, including commercial use, and put any credit the tool requires in the README.
 
 ## Recipe
 
